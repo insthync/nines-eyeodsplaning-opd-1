@@ -5,7 +5,7 @@ Last updated: 2026-12-27
 ## Production status (2026-12-27)
 
 - Commit `87eff82` is live, including the lens-image migration. `pb_data` was backed up first. A 4.5 MB upload passed on the server against a temporary empty database; an upload to a real case and a real phone were not tested.
-- The app now runs as the `or-planning-board` systemd service (see `docs/OPERATIONS.md`). A service restart was tested; a full server reboot was not.
+- The app now runs as the `9-or-planning-board` systemd service (see `docs/OPERATIONS.md`). A service restart was tested; a full server reboot was not.
 
 ## Latest change: lens-calculation image
 

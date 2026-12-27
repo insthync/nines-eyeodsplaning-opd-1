@@ -66,15 +66,15 @@ Still to implement before deployment:
 
 ## Production service
 
-The live server runs the app through a `systemd` unit named `or-planning-board`, which calls `scripts/start-pocketbase.sh --skip-download`, starts at boot, and restarts after a crash. Do not also start the app by hand there; both copies would compete for the port and database.
+The live server runs the app through a `systemd` unit named `9-or-planning-board`, which calls `scripts/start-pocketbase.sh --skip-download`, starts at boot, and restarts after a crash. Do not also start the app by hand there; both copies would compete for the port and database.
 
 To update: stop the service, back up all of `pb_data` to a private folder outside the repository, pull, then start it. Pending migrations are applied on start.
 
 ```bash
-systemctl stop or-planning-board
-systemctl start or-planning-board
-systemctl status or-planning-board
-journalctl -u or-planning-board -n 50
+systemctl stop 9-or-planning-board
+systemctl start 9-or-planning-board
+systemctl status 9-or-planning-board
+journalctl -u 9-or-planning-board -n 50
 ```
 
 The three `scripts/*.sh` files are marked executable on that server. Git reports this as a change and may refuse to pull when an update touches them: run `chmod 644 scripts/*.sh`, pull, then `chmod 755 scripts/*.sh`.
