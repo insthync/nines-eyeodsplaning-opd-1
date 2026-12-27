@@ -588,6 +588,39 @@ h1 {
   font-size: 0.66rem;
 }
 
+/* Keep the first lines clear of the thumbnail in the card's top-right corner. */
+.case-card.has-image > :nth-child(-n + 3) {
+  max-width: calc(100% - 66px);
+}
+
+.case-thumb {
+  z-index: 6;
+  align-self: start;
+  justify-self: end;
+  width: 60px;
+  height: 40px;
+  margin: 10px 13px 0 0;
+  overflow: hidden;
+  padding: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  background: #fff;
+  cursor: zoom-in;
+}
+
+.case-thumb:hover { border-color: var(--teal); }
+
+.case-thumb img,
+.lens-image-preview img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.case-thumb img:not([src]),
+.lens-image-preview img:not([src]) { visibility: hidden; }
+
 .daily-empty {
   position: absolute;
   top: 280px;
@@ -1054,6 +1087,64 @@ h1 {
   box-shadow: 0 0 0 3px rgba(15, 113, 133, 0.12);
 }
 
+.lens-image-box {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 11px;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+}
+
+.lens-image-preview {
+  width: 96px;
+  height: 64px;
+  overflow: hidden;
+  padding: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: var(--surface-soft);
+  cursor: zoom-in;
+}
+
+.lens-image-empty {
+  margin: 0;
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.lens-image-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.lens-image-hint {
+  color: var(--muted);
+  font-size: 0.7rem;
+  font-weight: 400;
+}
+
+.image-card { width: min(100%, 1000px); }
+
+.image-stage {
+  display: grid;
+  min-height: 200px;
+  place-items: center;
+  padding: 14px;
+  background: var(--surface-soft);
+}
+
+.image-stage p { margin: 0; color: var(--muted); }
+
+.image-stage img {
+  max-width: 100%;
+  max-height: calc(100vh - 170px);
+  object-fit: contain;
+}
+
 .form-error {
   margin: 14px 0 0;
   padding: 9px 11px;
@@ -1247,6 +1338,9 @@ body.modal-open {
 }
 
 @media (max-width: 980px) {
+  /* Room for a two-line patient name beside the thumbnail on 30-minute cards. */
+  :root { --slot-height: 146px; }
+
   .planner-toolbar {
     align-items: flex-start;
     flex-direction: column;
@@ -1272,8 +1366,6 @@ body.modal-open {
 }
 
 @media (max-width: 720px) {
-  :root { --slot-height: 128px; }
-
   .app-shell {
     width: 100%;
     min-height: 100vh;
@@ -1493,7 +1585,10 @@ body.modal-open {
     box-shadow: none;
   }
 
-  .case-procedure { display: none; }
+  .case-procedure,
+  .case-thumb { display: none; }
+
+  .case-card.has-image > :nth-child(-n + 3) { max-width: 100%; }
 
   .month-grid,
   .metric-grid,

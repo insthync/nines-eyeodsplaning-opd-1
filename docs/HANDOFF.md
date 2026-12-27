@@ -2,7 +2,15 @@
 
 Last updated: 2026-12-27
 
-## Latest change: only `public/` is served
+## Latest change: lens-calculation image
+
+- Cases can hold one optional image (รูปภาพใบคำนวณเลนส์; JPG/PNG/WebP, max 10 MB). It is uploaded, replaced, or removed in the case form. A thumbnail at the card's top right opens the full image; cases without an image show nothing.
+- Added migration `1798367000_lens_image.js` with a protected `lens_image` file field. Deploy it together with `public/`; the start script applies it. Backups must include `pb_data/storage`.
+- Rows are 146 px tall at widths up to 980 px so a two-line patient name fits beside the thumbnail. Longer names can still clip the last line of a 30-minute card.
+- Validation on temporary synthetic data: API checks for upload roles, protected reads, type/size limits, overlap, replace/remove, numeric HN, and disabled accounts; browser checks at 1440 px and 390 px for upload, preview, viewer, removal, viewer role, and logout clearing. Print output and real phone cameras were not tested.
+- No real PocketBase data was accessed. No deployment was performed.
+
+## Previous change: only `public/` is served
 
 - Fixed unauthenticated database download: the start and setup scripts passed the repository root as `--publicDir`, so `/pocketbase/pb_data/data.db` (and `.git`, hooks, scripts) could be fetched without login.
 - Moved all seven frontend files into `public/`; all four start/setup scripts now serve only that folder. URLs, schema, and API rules are unchanged. All seven asset references use `202612271716` (Asia/Bangkok).
@@ -34,7 +42,7 @@ Last updated: 2026-12-27
 - Thai responsive OR planning board inspired by the original Canva site.
 - Daily, monthly, dashboard, and print views.
 - Monthly date cells show only the case count; patient and time previews are intentionally omitted to keep calendar rows uniform.
-- Daily timetable covers 08:00–21:00 with selectable start times through 20:30; 30-minute rows are 128 px tall at desktop and narrow widths so all six case-card lines, including Implant, fit without clipping, and the time column stays fixed during horizontal scrolling.
+- Daily timetable covers 08:00–21:00 with selectable start times through 20:30; 30-minute rows are 128 px tall at desktop and 146 px at widths up to 980 px so all six case-card lines, including Implant, fit without clipping, and the time column stays fixed during horizontal scrolling.
 - Daily case cards show time/duration with confirmation status, patient name with optional HN, doctor, procedure, anesthesia, and Implant.
 - Add/edit/delete case forms, Implant and confirmation-status fields, and client-side overlap checks.
 - Case create/update payloads send the required PocketBase `statusConfirm` field while normalized frontend records use `status_confirm` internally.

@@ -17,13 +17,13 @@ The design should feel calm, clinical, legible, and operational rather than deco
 
 ## Views
 
-- **Daily:** 08:00–21:00 in 30-minute slots, allowing start times through 20:30, with OR 1 and OR 2 columns. Each 30-minute row is tall enough to show a complete six-line case card; longer cases continue to span rows in proportion to duration. Each case card shows time/duration, patient name with optional HN, doctor, procedure, anesthesia, and Implant in that order. During horizontal scrolling, the time column stays fixed while the two operating-room columns move.
+- **Daily:** 08:00–21:00 in 30-minute slots, allowing start times through 20:30, with OR 1 and OR 2 columns. Each 30-minute row is tall enough to show a complete six-line case card; longer cases continue to span rows in proportion to duration. Each case card shows time/duration, patient name with optional HN, doctor, procedure, anesthesia, and Implant in that order. When a case has a lens-calculation image, a small thumbnail appears in the card's top-right corner and opens the full image; cases without one show nothing there. The thumbnail is hidden in print. During horizontal scrolling, the time column stays fixed while the two operating-room columns move.
 - **Monthly:** Calendar-level case counts and capacity signals for the selected month. Date cells show only the number of cases, without patient, time, or procedure previews, so every calendar row remains visually consistent.
 - **Dashboard:** Monthly totals, status mix, busiest days, and room utilization.
 
 ## Case form
 
-Required form fields are surgery date, room, start time, duration, patient name, doctor, procedure, anesthesia, planning status, Implant, and confirmation status. HN is optional. Duration is 30–240 minutes.
+Required form fields are surgery date, room, start time, duration, patient name, doctor, procedure, anesthesia, planning status, Implant, and confirmation status. HN and the lens-calculation image (รูปภาพใบคำนวณเลนส์; one JPG, PNG, or WebP up to 10 MB) are optional. Editors can replace or remove the image, and changes apply only on save; viewers can open it. Duration is 30–240 minutes.
 
 Confirmation status values are `confirmed` (Confirm), `no-answer` (ไม่รับสาย), and `cancelled` (ยกเลิก). The PocketBase API field is named `statusConfirm`.
 

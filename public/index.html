@@ -10,9 +10,9 @@
     <meta name="theme-color" content="#0f7185" />
     <title>OR Planning Board</title>
     <!-- Keep this cache-busting timestamp aligned with register.html after every deployed code change. -->
-    <link rel="stylesheet" href="./styles.css?v=202612271716" />
-    <script src="./config.js?v=202612271716" defer></script>
-    <script src="./app.js?v=202612271716" defer></script>
+    <link rel="stylesheet" href="./styles.css?v=202612271728" />
+    <script src="./config.js?v=202612271728" defer></script>
+    <script src="./app.js?v=202612271728" defer></script>
   </head>
   <body>
     <div class="page-grid" aria-hidden="true"></div>
@@ -298,6 +298,21 @@
                 <option value="cancelled">❌ ยกเลิก</option>
               </select>
             </label>
+            <div id="lens-image-field" class="field full" role="group" aria-labelledby="lens-image-label">
+              <span id="lens-image-label">รูปภาพใบคำนวณเลนส์</span>
+              <div class="lens-image-box">
+                <button id="lens-image-preview" class="lens-image-preview" type="button" aria-label="ดูรูปภาพใบคำนวณเลนส์ขนาดเต็ม" hidden>
+                  <img alt="" />
+                </button>
+                <p id="lens-image-empty" class="lens-image-empty">ยังไม่มีรูปภาพ</p>
+                <div class="lens-image-actions">
+                  <button id="lens-image-pick" class="button secondary" type="button">เลือกรูปภาพ</button>
+                  <button id="lens-image-remove" class="button danger ghost" type="button" hidden>ลบรูปภาพ</button>
+                </div>
+                <input id="lens-image" type="file" accept="image/jpeg,image/png,image/webp" aria-labelledby="lens-image-label" hidden />
+              </div>
+              <small id="lens-image-hint" class="lens-image-hint">ไม่บังคับ · JPG, PNG หรือ WebP ไม่เกิน 10 MB</small>
+            </div>
           </div>
 
           <p id="form-error" class="form-error" role="alert" hidden></p>
@@ -360,6 +375,22 @@
             <button id="login-button" class="button primary" type="submit">เข้าสู่ระบบ</button>
           </div>
         </form>
+      </section>
+    </div>
+
+    <div id="image-modal" class="modal image-modal" hidden>
+      <button class="modal-backdrop" type="button" data-close-image aria-label="ปิดหน้าต่าง"></button>
+      <section class="modal-card image-card" role="dialog" aria-modal="true" aria-labelledby="image-title">
+        <header class="modal-header">
+          <h2 id="image-title">รูปภาพใบคำนวณเลนส์</h2>
+          <button id="close-image" class="icon-button compact" type="button" aria-label="ปิดรูปภาพ">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+          </button>
+        </header>
+        <div class="image-stage">
+          <p id="image-modal-status" role="status"></p>
+          <img id="image-modal-image" alt="รูปภาพใบคำนวณเลนส์" hidden />
+        </div>
       </section>
     </div>
 

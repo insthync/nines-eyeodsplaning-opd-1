@@ -34,8 +34,9 @@ API rules ของ `surgery_cases` กำหนดให้ List และ View
 | `status` | Select | Yes | `confirmed`, `waitlist`, `coordination` |
 | `implant` | Text | No | Max 2,000 |
 | `statusConfirm` | Select | Yes | `confirmed`, `no-answer`, `cancelled` |
+| `lens_image` | File (protected) | No | 1 รูป JPG/PNG/WebP ไม่เกิน 10 MB |
 
-Migration เริ่มต้นอยู่ที่ `pocketbase/pb_migrations/1784737200_initial_or_planner_schema.js` และ migration ล่าสุด `1792285200_require_authenticated_case_reads.js` ยกเลิกสิทธิ์อ่านแบบ public และบังคับ Login โดย setup/start script จะรัน migration ที่ยังไม่ถูกใช้
+Migration เริ่มต้นอยู่ที่ `pocketbase/pb_migrations/1784737200_initial_or_planner_schema.js` และ migration `1798367000_lens_image.js` เพิ่มรูปภาพใบคำนวณเลนส์ ส่วน `1792285200_require_authenticated_case_reads.js` ยกเลิกสิทธิ์อ่านแบบ public และบังคับ Login โดย setup/start script จะรัน migration ที่ยังไม่ถูกใช้
 
 Hook `pocketbase/pb_hooks/schedule_conflicts.pb.js` ตรวจ date, OR, start และ duration อีกครั้งที่ server เพื่อปฏิเสธเคสซ้อน แม้ client-side validation จะถูกข้าม
 

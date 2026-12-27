@@ -38,6 +38,10 @@
     "cancelled": "❌ ยกเลิก",
   }
 
+  const LENS_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
+  const LENS_IMAGE_MAX_BYTES = 10 * 1024 * 1024;
+  const LENS_IMAGE_THUMB = "240x160";
+
   const elements = {
     boardContent: document.querySelector("#board-content"),
     loginNotice: document.querySelector("#login-notice"),
@@ -87,6 +91,18 @@
     status: document.querySelector("#status"),
     implant: document.querySelector("#implant"),
     statusConfirm: document.querySelector("#status-confirm"),
+    lensField: document.querySelector("#lens-image-field"),
+    lensInput: document.querySelector("#lens-image"),
+    lensPreview: document.querySelector("#lens-image-preview"),
+    lensPreviewImage: document.querySelector("#lens-image-preview img"),
+    lensEmpty: document.querySelector("#lens-image-empty"),
+    lensPick: document.querySelector("#lens-image-pick"),
+    lensRemove: document.querySelector("#lens-image-remove"),
+    lensHint: document.querySelector("#lens-image-hint"),
+    imageModal: document.querySelector("#image-modal"),
+    imageModalImage: document.querySelector("#image-modal-image"),
+    imageModalStatus: document.querySelector("#image-modal-status"),
+    closeImage: document.querySelector("#close-image"),
     deleteModal: document.querySelector("#delete-modal"),
     keepCaseButton: document.querySelector("#keep-case-button"),
     confirmDeleteButton: document.querySelector("#confirm-delete-button"),
@@ -111,7 +127,12 @@
     boardReady: false,
     loadVersion: 0,
     toastTimer: null,
+    lens: { record: null, file: null, fileUrl: "", removed: false, readOnly: false },
+    viewer: { version: 0, url: "", opener: null },
   };
+
+  // Object URLs for protected thumbnails, reused across periodic re-renders.
+  const lensThumbs = new Map();
 
   class AuthenticationError extends Error {}
   class AuthorizationError extends Error {}
@@ -257,20 +278,49 @@
       return items.map(normalizeRecord);
     }
 
-    async create(data) {
+    // `image` is null (unchanged), { file } to upload/replace, or { remove: true }.
+    buildBody(data, image) {
+      if (!image?.file) return JSON.stringify(image?.remove ? { ...data, lens_image: "" } : data);
+      const body = new FormData();
+      // @jsonPayload keeps text such as a numeric HN from being re-typed as a number.
+      body.append("@jsonPayload", JSON.stringify(data));
+      body.append("lens_image", image.file);
+      return body;
+    }
+
+    async getFileToken() {
+      const session = this.auth;
+      if (this.fileToken?.session === session && this.fileToken.expires > Date.now()) {
+        return this.fileToken.value;
+      }
+      const { token } = await this.request("/api/files/token", { method: "POST" });
+      this.fileToken = { session, value: token, expires: Date.now() + 60000 };
+      return token;
+    }
+
+    async fetchLensImage(record, thumb = "") {
+      const params = new URLSearchParams({ token: await this.getFileToken() });
+      if (thumb) params.set("thumb", thumb);
+      const path = [this.collection, record.id, record.lens_image].map(encodeURIComponent).join("/");
+      const response = await fetch(`${this.baseUrl}/api/files/${path}?${params}`, { cache: "no-store" });
+      if (!response.ok) throw new Error("โหลดรูปภาพไม่สำเร็จ");
+      return response.blob();
+    }
+
+    async create(data, image = null) {
       return normalizeRecord(
         await this.request(`/api/collections/${encodeURIComponent(this.collection)}/records`, {
           method: "POST",
-          body: JSON.stringify(data),
+          body: this.buildBody(data, image),
         }),
       );
     }
 
-    async update(id, data) {
+    async update(id, data, image = null) {
       return normalizeRecord(
         await this.request(
           `/api/collections/${encodeURIComponent(this.collection)}/records/${encodeURIComponent(id)}`,
-          { method: "PATCH", body: JSON.stringify(data) },
+          { method: "PATCH", body: this.buildBody(data, image) },
         ),
       );
     }
@@ -284,7 +334,7 @@
 
     async request(path, options = {}) {
       const session = this.auth;
-      const headers = { ...(options.body ? { "Content-Type": "application/json" } : {}) };
+      const headers = { ...(typeof options.body === "string" ? { "Content-Type": "application/json" } : {}) };
       if (!options.skipAuth && this.auth?.token) headers.Authorization = this.auth.token;
       if (!options.skipAuth && this.requireAuth && !this.auth?.token) {
         throw new AuthenticationError("กรุณาเข้าสู่ระบบก่อนใช้งานฐานข้อมูลส่วนกลาง");
@@ -405,6 +455,7 @@
       status: STATUS_META[record.status] ? record.status : "coordination",
       implant: String(record.implant || ""),
       status_confirm: String(record.statusConfirm || "confirmed"),
+      lens_image: String(record.lens_image || ""),
       created: record.created || "",
       updated: record.updated || "",
     };
@@ -499,6 +550,7 @@
       if (version !== state.loadVersion || session !== store.auth) return;
       state.cases = cases.sort(compareCases);
       state.boardReady = true;
+      pruneLensThumbs();
       render();
       updateSyncLabel();
     } catch (error) {
@@ -520,11 +572,47 @@
     state.loading = false;
     state.boardReady = false;
     state.cases = [];
+    closeImageViewer();
     closeDeleteModal();
     closeCaseModal();
     elements.caseForm.reset();
+    pruneLensThumbs();
     render();
     updateSyncLabel();
+  }
+
+  function lensThumbKey(record) {
+    return `${record.id}/${record.lens_image}`;
+  }
+
+  function loadLensThumb(record, img) {
+    const key = lensThumbKey(record);
+    let entry = lensThumbs.get(key);
+    if (!entry) {
+      entry = { url: "", promise: null };
+      lensThumbs.set(key, entry);
+      entry.promise = store.fetchLensImage(record, LENS_IMAGE_THUMB).then(
+        (blob) => {
+          // Dropped after logout, deletion, or replacement while loading.
+          if (lensThumbs.get(key) === entry) entry.url = URL.createObjectURL(blob);
+        },
+        () => {
+          // Forget failures so the next refresh retries.
+          if (lensThumbs.get(key) === entry) lensThumbs.delete(key);
+        },
+      );
+    }
+    if (entry.url) img.src = entry.url;
+    else entry.promise.then(() => { if (entry.url) img.src = entry.url; });
+  }
+
+  function pruneLensThumbs() {
+    const current = new Set(state.cases.filter((item) => item.lens_image).map(lensThumbKey));
+    lensThumbs.forEach((entry, key) => {
+      if (current.has(key)) return;
+      if (entry.url) URL.revokeObjectURL(entry.url);
+      lensThumbs.delete(key);
+    });
   }
 
   function compareCases(a, b) {
@@ -661,6 +749,23 @@
       );
       card.addEventListener("click", () => editCase(item.id));
       grid.append(card);
+
+      if (item.lens_image) {
+        card.classList.add("has-image");
+        // A sibling, not a child: buttons cannot be nested inside the card button.
+        const thumb = createElement("button", "case-thumb");
+        const image = createElement("img");
+        image.alt = "";
+        thumb.type = "button";
+        thumb.title = "ดูรูปภาพใบคำนวณเลนส์";
+        thumb.setAttribute("aria-label", `ดูรูปภาพใบคำนวณเลนส์ของ ${item.patient_name}`);
+        thumb.style.gridColumn = card.style.gridColumn;
+        thumb.style.gridRow = String(slotIndex + 2);
+        thumb.append(image);
+        thumb.addEventListener("click", () => openImageViewer({ record: item }, thumb));
+        loadLensThumb(item, image);
+        grid.append(thumb);
+      }
     });
 
     if (dayCases.length === 0) {
@@ -823,6 +928,7 @@
     elements.status.value = "confirmed";
     elements.implant.value = "";
     elements.statusConfirm.value = "confirmed";
+    resetLensField();
     clearFormError();
     showModal(elements.caseModal);
     window.setTimeout(() => elements.patientName.focus(), 20);
@@ -853,6 +959,7 @@
     elements.status.value = item.status;
     elements.implant.value = item.implant;
     elements.statusConfirm.value = item.status_confirm;
+    resetLensField(item, readOnly);
     clearFormError();
     showModal(elements.caseModal);
     window.setTimeout(() => elements.patientName.focus(), 20);
@@ -864,6 +971,101 @@
     });
     elements.saveCaseButton.hidden = readOnly;
     elements.cancelButton.textContent = readOnly ? "ปิด" : "ยกเลิก";
+  }
+
+  function resetLensField(record = null, readOnly = false) {
+    if (state.lens.fileUrl) URL.revokeObjectURL(state.lens.fileUrl);
+    state.lens = {
+      record: record?.lens_image ? record : null,
+      file: null,
+      fileUrl: "",
+      removed: false,
+      readOnly,
+    };
+    elements.lensInput.value = "";
+    renderLensField();
+  }
+
+  function renderLensField() {
+    const { record, file, fileUrl, removed, readOnly } = state.lens;
+    const hasImage = Boolean(file || (record && !removed));
+    elements.lensField.hidden = store.kind === "local";
+    elements.lensPreview.hidden = !hasImage;
+    elements.lensEmpty.hidden = hasImage;
+    elements.lensPick.hidden = readOnly;
+    elements.lensPick.textContent = hasImage ? "เปลี่ยนรูปภาพ" : "เลือกรูปภาพ";
+    elements.lensRemove.hidden = readOnly || !hasImage;
+    elements.lensHint.hidden = readOnly;
+    elements.lensPreviewImage.removeAttribute("src");
+    if (file) elements.lensPreviewImage.src = fileUrl;
+    else if (hasImage) loadLensThumb(record, elements.lensPreviewImage);
+  }
+
+  function selectLensImage() {
+    const file = elements.lensInput.files[0];
+    // Clear so choosing the same file again still fires a change event.
+    elements.lensInput.value = "";
+    if (!file) return;
+    if (!LENS_IMAGE_TYPES.includes(file.type)) {
+      showFormError("รองรับเฉพาะรูปภาพ JPG, PNG หรือ WebP");
+      return;
+    }
+    if (file.size > LENS_IMAGE_MAX_BYTES) {
+      showFormError("รูปภาพต้องมีขนาดไม่เกิน 10 MB");
+      return;
+    }
+    clearFormError();
+    if (state.lens.fileUrl) URL.revokeObjectURL(state.lens.fileUrl);
+    state.lens.file = file;
+    state.lens.fileUrl = URL.createObjectURL(file);
+    renderLensField();
+  }
+
+  function removeLensImage() {
+    if (state.lens.fileUrl) URL.revokeObjectURL(state.lens.fileUrl);
+    state.lens.file = null;
+    state.lens.fileUrl = "";
+    state.lens.removed = true;
+    renderLensField();
+    elements.lensPick.focus();
+  }
+
+  function lensImageChange() {
+    if (state.lens.file) return { file: state.lens.file };
+    return state.lens.record && state.lens.removed ? { remove: true } : null;
+  }
+
+  async function openImageViewer(source, opener) {
+    closeImageViewer();
+    const version = state.viewer.version;
+    state.viewer.opener = opener;
+    elements.imageModalStatus.textContent = "กำลังโหลดรูปภาพ…";
+    elements.imageModalStatus.hidden = false;
+    elements.caseModal.inert = true;
+    showModal(elements.imageModal);
+    elements.closeImage.focus();
+    try {
+      const blob = source.file || await store.fetchLensImage(source.record);
+      if (version !== state.viewer.version) return;
+      state.viewer.url = URL.createObjectURL(blob);
+      elements.imageModalImage.src = state.viewer.url;
+      elements.imageModalImage.hidden = false;
+      elements.imageModalStatus.hidden = true;
+    } catch {
+      if (version !== state.viewer.version) return;
+      elements.imageModalStatus.textContent = "โหลดรูปภาพไม่สำเร็จ กรุณาลองอีกครั้ง";
+    }
+  }
+
+  function closeImageViewer() {
+    const { url, opener } = state.viewer;
+    state.viewer = { version: state.viewer.version + 1, url: "", opener: null };
+    elements.imageModalImage.hidden = true;
+    elements.imageModalImage.removeAttribute("src");
+    if (url) URL.revokeObjectURL(url);
+    elements.caseModal.inert = false;
+    hideModal(elements.imageModal);
+    if (opener?.isConnected) opener.focus();
   }
 
   function collectFormData() {
@@ -915,13 +1117,14 @@
       return;
     }
 
+    const image = lensImageChange();
     const wasEditing = Boolean(state.editingId);
     setSaving(true);
     try {
       if (state.editingId) {
-        await store.update(state.editingId, data);
+        await store.update(state.editingId, data, image);
       } else {
-        await store.create(data);
+        await store.create(data, image);
       }
       state.selectedDate = data.surgery_date;
       await loadCases({ quiet: true });
@@ -961,6 +1164,7 @@
     hideModal(elements.caseModal);
     state.editingId = null;
     setCaseFormReadOnly(false);
+    resetLensField();
     clearFormError();
   }
 
@@ -1051,7 +1255,7 @@
 
   function hideModal(modal) {
     modal.hidden = true;
-    if (![elements.caseModal, elements.deleteModal, elements.authModal].some((item) => !item.hidden)) {
+    if (![elements.caseModal, elements.deleteModal, elements.authModal, elements.imageModal].some((item) => !item.hidden)) {
       document.body.classList.remove("modal-open");
     }
   }
@@ -1099,6 +1303,14 @@
     elements.keepCaseButton.addEventListener("click", closeDeleteModal);
     elements.confirmDeleteButton.addEventListener("click", confirmDelete);
     document.querySelector("[data-close-delete]").addEventListener("click", closeDeleteModal);
+    elements.lensPick.addEventListener("click", () => elements.lensInput.click());
+    elements.lensInput.addEventListener("change", selectLensImage);
+    elements.lensRemove.addEventListener("click", removeLensImage);
+    elements.lensPreview.addEventListener("click", () => {
+      openImageViewer({ file: state.lens.file, record: state.lens.record }, elements.lensPreview);
+    });
+    elements.closeImage.addEventListener("click", closeImageViewer);
+    document.querySelector("[data-close-image]").addEventListener("click", closeImageViewer);
     elements.authForm.addEventListener("submit", login);
     elements.closeAuth.addEventListener("click", closeAuthModal);
     elements.logoutButton.addEventListener("click", logout);
@@ -1106,7 +1318,8 @@
 
     document.addEventListener("keydown", (event) => {
       if (event.key !== "Escape") return;
-      if (!elements.deleteModal.hidden) closeDeleteModal();
+      if (!elements.imageModal.hidden) closeImageViewer();
+      else if (!elements.deleteModal.hidden) closeDeleteModal();
       else if (!elements.authModal.hidden) closeAuthModal();
       else if (!elements.caseModal.hidden) closeCaseModal();
     });

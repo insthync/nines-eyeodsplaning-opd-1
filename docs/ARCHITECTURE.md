@@ -76,8 +76,13 @@ The migration is the source of truth for these rules. Frontend `writeRoles` must
 | `status` | select | `confirmed`, `waitlist`, `coordination` |
 | `implant` | text | Optional, max 2,000 |
 | `statusConfirm` | select | `confirmed`, `no-answer`, `cancelled` |
+| `lens_image` | file (protected) | Optional, one JPG/PNG/WebP, max 10 MB, thumb `240x160` |
 
 `schedule_conflicts.pb.js` rejects overlapping intervals in the same room and date for create and update requests. This is the authoritative server validation layer in the current design.
+
+## Lens-calculation images
+
+`lens_image` is a protected PocketBase file, stored under `pb_data/storage` by default. The browser requests a short-lived file token (`POST /api/files/token`), then fetches the image as a blob; PocketBase checks the `surgery_cases` view rule using that token. Card thumbnails are cached as object URLs in memory and revoked on logout, deletion, or replacement. Full images load only when opened. Uploads use multipart with the other fields in `@jsonPayload`, so numeric-looking text such as HN is not converted. Local-only mode hides the image field.
 
 ## Schema evolution
 
