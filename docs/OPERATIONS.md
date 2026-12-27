@@ -46,7 +46,7 @@ The default database directory is `pocketbase/pb_data`. Override it with `--data
 
 ## Production deployment direction
 
-The discussed low-cost target is a small Linux VPS, with Hetzner CX23 as the current recommendation. This is a recommendation only; no production server has been provisioned from this repository.
+The discussed low-cost target is a small Linux VPS, with Hetzner CX23 as the current recommendation. That host was not provisioned; the app currently runs on an existing Linux server behind nginx with HTTPS.
 
 Expected production topology:
 
@@ -58,11 +58,26 @@ Internet → Caddy HTTPS → PocketBase on 127.0.0.1:8090
 
 Still to implement before deployment:
 
-- A least-privilege `systemd` service.
+- Review of the service account's privileges.
 - Caddy configuration and domain/DNS instructions.
 - Host firewall rules.
 - Automated encrypted off-server backups and restore verification.
 - Monitoring, log retention, and upgrade/rollback procedure.
+
+## Production service
+
+The live server runs the app through a `systemd` unit named `or-planning-board`, which calls `scripts/start-pocketbase.sh --skip-download`, starts at boot, and restarts after a crash. Do not also start the app by hand there; both copies would compete for the port and database.
+
+To update: stop the service, back up all of `pb_data` to a private folder outside the repository, pull, then start it. Pending migrations are applied on start.
+
+```bash
+systemctl stop or-planning-board
+systemctl start or-planning-board
+systemctl status or-planning-board
+journalctl -u or-planning-board -n 50
+```
+
+The three `scripts/*.sh` files are marked executable on that server. Git reports this as a change and may refuse to pull when an update touches them: run `chmod 644 scripts/*.sh`, pull, then `chmod 755 scripts/*.sh`.
 
 ## Frontend cache busting
 

@@ -2,13 +2,18 @@
 
 Last updated: 2026-12-27
 
+## Production status (2026-12-27)
+
+- Commit `87eff82` is live, including the lens-image migration. `pb_data` was backed up first. A 4.5 MB upload passed on the server against a temporary empty database; an upload to a real case and a real phone were not tested.
+- The app now runs as the `or-planning-board` systemd service (see `docs/OPERATIONS.md`). A service restart was tested; a full server reboot was not.
+
 ## Latest change: lens-calculation image
 
 - Cases can hold one optional image (รูปภาพใบคำนวณเลนส์; JPG/PNG/WebP, max 10 MB). It is uploaded, replaced, or removed in the case form. A thumbnail at the card's top right opens the full image; cases without an image show nothing.
 - Added migration `1798367000_lens_image.js` with a protected `lens_image` file field. Deploy it together with `public/`; the start script applies it. Backups must include `pb_data/storage`.
 - Rows are 146 px tall at widths up to 980 px so a two-line patient name fits beside the thumbnail. Longer names can still clip the last line of a 30-minute card.
 - Validation on temporary synthetic data: API checks for upload roles, protected reads, type/size limits, overlap, replace/remove, numeric HN, and disabled accounts; browser checks at 1440 px and 390 px for upload, preview, viewer, removal, viewer role, and logout clearing. Print output and real phone cameras were not tested.
-- No real PocketBase data was accessed. No deployment was performed.
+- No real PocketBase data was accessed.
 
 ## Previous change: only `public/` is served
 
@@ -17,7 +22,7 @@ Last updated: 2026-12-27
 - If an older version was reachable from a network, treat its database (including password hashes) as possibly exposed.
 - Validation on temporary copies only: JavaScript, Bash, and PowerShell syntax; Windows setup and start scripts; frontend files served; database, `.git`, hook, script, and encoded-traversal URLs return only the index page; login, case creation, overlap rejection, and empty guest reads; browser login and register page at 1440 px and 390 px. The Unix start script was checked with a stub binary; the Unix setup script was only syntax-checked.
 - Known issue: `setup-pocketbase.ps1` redirects bootstrap server output without reading it. When PocketBase enables dev logging (observed when run from under `%LOCALAPPDATA%`), setup hangs, probably on a full pipe.
-- No real PocketBase data was accessed. No deployment was performed.
+- No real PocketBase data was accessed.
 
 ## Previous change: login required for the board
 
@@ -81,8 +86,8 @@ Last updated: 2026-12-27
 1. Public self-registration still creates active viewers. They can read every case field after login; account admission needs an organizational decision before using real patient data.
 2. `editor` and `admin` currently have identical case permissions. Admin-only user management/audit features do not exist.
 3. No automated test suite or CI workflow exists.
-4. No production deployment files exist yet (`systemd`, Caddy, firewall, backup automation, monitoring).
-5. Hosting was discussed but not provisioned. Hetzner CX23 was recommended; pricing and region must be rechecked before purchase.
+4. No deployment files are kept in this repository. The production `systemd` unit exists only on the server; backup automation and monitoring are not set up by this project.
+5. Review hosting isolation and account privileges before wider clinical use.
 6. The original reference site should be treated as visual/workflow inspiration, not copied assets.
 
 ## Suggested next work
