@@ -83,6 +83,8 @@ The three `scripts/*.sh` files are marked executable on that server. Git reports
 
 `public/index.html` and `public/register.html` append one shared `?v=YYYYMMDDHHmm` Asia/Bangkok timestamp to every frontend CSS and JavaScript URL. Whenever deployed code changes, update every one of those query values in both HTML files before deployment and deploy the HTML and referenced assets together. This makes the browser request the new asset URLs without requiring users to perform a hard refresh.
 
+The `static_cache.pb.js` hook sends `Cache-Control: no-cache` for frontend files so browsers check for a newer page on every visit. A page that is already open does not update itself; users must reload it after a deployment. If the frontend is hosted elsewhere, set the same header there for HTML.
+
 ## Troubleshooting
 
 - If migrations fail, stop and inspect the full output; do not bypass them.

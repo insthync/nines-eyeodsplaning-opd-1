@@ -7,7 +7,12 @@ Last updated: 2026-12-27
 - Commit `87eff82` is live, including the lens-image migration. `pb_data` was backed up first. A 4.5 MB upload passed on the server against a temporary empty database; an upload to a real case and a real phone were not tested.
 - The app now runs as the `9-or-planning-board` systemd service (see `docs/OPERATIONS.md`). A service restart was tested; a full server reboot was not.
 
-## Latest change: lens-calculation image
+## Latest change: browsers check for new pages
+
+- A user did not see the lens-image field after deployment. The site sent no `Cache-Control`, so browsers could reuse an old `index.html` with old `?v=` URLs. Added `pocketbase/pb_hooks/static_cache.pb.js`, which sends `no-cache` for frontend files. API and dashboard paths are unchanged.
+- Users holding an old copy must reload once. Open tabs still need a reload after each deployment.
+
+## Previous change: lens-calculation image
 
 - Cases can hold one optional image (รูปภาพใบคำนวณเลนส์; JPG/PNG/WebP, max 10 MB). It is uploaded, replaced, or removed in the case form. A thumbnail at the card's top right opens the full image; cases without an image show nothing.
 - Added migration `1798367000_lens_image.js` with a protected `lens_image` file field. Deploy it together with `public/`; the start script applies it. Backups must include `pb_data/storage`.
