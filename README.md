@@ -77,7 +77,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\start-pocketbase.p
 
 | Role | อ่านตาราง | เพิ่ม/แก้ไข/ลบ |
 | --- | --- | --- |
-| Guest (ไม่ login) | Yes | No |
+| Guest (ไม่ login) | No | No |
 | `viewer` | Yes | No |
 | `editor` | Yes | Yes |
 | `admin` | Yes | Yes |
@@ -107,13 +107,13 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\start-pocketbase.p
   -DataDirectory "D:\OR-Data\pb_data"
 ```
 
-ค่าเริ่มต้นของ frontend จะใช้ PocketBase จาก origin เดียวกัน จึงเปลี่ยน port ได้โดยไม่ต้องแก้ config หาก serve ทั้งคู่ด้วยสคริปต์นี้ หากแยก frontend กับ backend คนละโดเมน ให้แก้ `pocketBaseUrl` ใน `config.js` เป็น HTTPS URL ของ backend
+ค่าเริ่มต้นของ frontend จะใช้ PocketBase จาก origin เดียวกัน จึงเปลี่ยน port ได้โดยไม่ต้องแก้ config หาก serve ทั้งคู่ด้วยสคริปต์นี้ หากแยก frontend กับ backend คนละโดเมน ให้แก้ `pocketBaseUrl` ใน `public/config.js` เป็น HTTPS URL ของ backend
 
 ## Hosting
 
 Frontend เป็น static HTML/CSS/JavaScript แต่ข้อมูลต้องผ่าน PocketBase ที่มี persistent volume สำหรับ `pb_data` วิธีที่ประหยัดคือใช้ VPS ขนาดเล็กเครื่องเดียว serve ทั้ง frontend และ PocketBase ผ่าน HTTPS reverse proxy
 
-สำหรับ static hosting แยกต่างหาก สามารถนำ `index.html`, `styles.css`, `app.js` และ `config.js` ไปวางบน GitHub Pages หรือ Cloudflare Pages แล้วตั้ง `pocketBaseUrl` เป็น HTTPS URL ของ backend
+สำหรับ static hosting แยกต่างหาก สามารถนำไฟล์ทั้งหมดในโฟลเดอร์ `public/` ไปวางบน GitHub Pages หรือ Cloudflare Pages แล้วตั้ง `pocketBaseUrl` เป็น HTTPS URL ของ backend
 
 ## ข้อควรระวังเรื่องข้อมูลผู้ป่วย
 
@@ -124,11 +124,11 @@ Frontend เป็น static HTML/CSS/JavaScript แต่ข้อมูลต�
 ## โครงสร้างสำคัญ
 
 ```text
-index.html                                      UI และ dialog
-styles.css                                     responsive/print styles
-app.js                                         calendar, auth, roles และ CRUD
-config.js                                      PocketBase URL และ write roles
-register.html / register.css / register.js     หน้าลงทะเบียนบัญชีผู้ชม
+public/index.html                               UI และ dialog
+public/styles.css                              responsive/print styles
+public/app.js                                  calendar, auth, roles และ CRUD
+public/config.js                               PocketBase URL และ write roles
+public/register.html, .css, .js                 หน้าลงทะเบียนบัญชีผู้ชม
 pocketbase/pb_migrations/...initial_schema.js  collections และ API rules
 pocketbase/pb_hooks/registration.pb.js         บังคับบัญชีสมัครเองเป็น viewer
 pocketbase/pb_hooks/schedule_conflicts.pb.js   server-side overlap validation

@@ -4,7 +4,7 @@
 
 ```text
 Browser
-  ├─ index.html + styles.css + config.js + app.js
+  ├─ public/: index.html + styles.css + config.js + app.js
   └─ All case requests include a user auth token
                 │
                 ▼
@@ -16,11 +16,11 @@ PocketBase 0.39.8
   └─ SQLite files in pocketbase/pb_data
 ```
 
-`scripts/start-pocketbase.*` serves both the static frontend and PocketBase from one process. For split hosting, set `config.js` `pocketBaseUrl` to the backend HTTPS URL and configure the backend origin/security policy appropriately.
+`scripts/start-pocketbase.*` serves both the static frontend and PocketBase from one process. Only `public/` is served as static files; the repository root, `pocketbase/`, and `pb_data` must never be inside the served folder. For split hosting, set `public/config.js` `pocketBaseUrl` to the backend HTTPS URL and configure the backend origin/security policy appropriately.
 
 ## Frontend
 
-`app.js` is a single IIFE with no external dependencies. It contains:
+`public/app.js` is a single IIFE with no external dependencies. It contains:
 
 - `LocalCaseStore` for explicit local-only mode.
 - `PocketBaseCaseStore` for REST authentication and CRUD.
@@ -88,4 +88,4 @@ The migration is the source of truth for these rules. Frontend `writeRoles` must
 
 ## Authenticated-read configuration
 
-`config.js` and the frontend default both set `requireAuth: true`. Migration `1792285200_require_authenticated_case_reads.js` restricts list/view rules to active authenticated `users`. Guests see a login prompt and no case data is requested. The explicit local-only demo mode remains without authentication and must not be used for shared patient data.
+`public/config.js` and the frontend default both set `requireAuth: true`. Migration `1792285200_require_authenticated_case_reads.js` restricts list/view rules to active authenticated `users`. Guests see a login prompt and no case data is requested. The explicit local-only demo mode remains without authentication and must not be used for shared patient data.

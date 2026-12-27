@@ -18,13 +18,13 @@ Read this file after `AGENTS.md` when continuing the project on a new device or 
 ## Repository map
 
 ```text
-index.html                    Static Thai UI and modal markup
-styles.css                   Responsive, dashboard, modal, and print styling
-app.js                       State, rendering, auth, roles, validation, and CRUD
-config.js                    Runtime PocketBase/auth configuration
-register.html                Dedicated viewer-registration page
-register.css                 Responsive registration-page styling
-register.js                  Registration validation and custom API client
+public/index.html             Static Thai UI and modal markup
+public/styles.css            Responsive, dashboard, modal, and print styling
+public/app.js                State, rendering, auth, roles, validation, and CRUD
+public/config.js             Runtime PocketBase/auth configuration
+public/register.html         Dedicated viewer-registration page
+public/register.css          Responsive registration-page styling
+public/register.js           Registration validation and custom API client
 pocketbase/pb_migrations/    Versioned PocketBase schema and API rules
 pocketbase/pb_hooks/         Server-side registration and schedule validation
 scripts/                     Windows and Unix download/setup/start scripts

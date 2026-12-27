@@ -71,7 +71,7 @@ bash scripts/start-pocketbase.sh
 
 ## Production checklist
 
-- เปลี่ยน `config.js` ไปยัง HTTPS PocketBase URL
+- เปลี่ยน `public/config.js` ไปยัง HTTPS PocketBase URL
 - เก็บ `pb_data` บน persistent disk และสำรองข้อมูลสม่ำเสมอ
 - ไม่ใช้ superuser account ในหน้าเว็บหรือ client-side code
 - สร้างบัญชีเจ้าหน้าที่รายบุคคลและปิดบัญชีด้วย `active = false`

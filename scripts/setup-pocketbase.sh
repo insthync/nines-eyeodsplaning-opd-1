@@ -236,7 +236,7 @@ response_file="$(mktemp "${TMPDIR:-/tmp}/or-planner-response.XXXXXX")"
   "--dir=$data_directory" \
   "--migrationsDir=$migration_dir" \
   "--hooksDir=$hooks_dir" \
-  "--publicDir=$repo_root" \
+  "--publicDir=$repo_root/public" \
   >"$bootstrap_log" 2>&1 &
 bootstrap_pid=$!
 

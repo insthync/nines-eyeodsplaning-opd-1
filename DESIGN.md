@@ -37,7 +37,7 @@ The same room cannot contain overlapping cases. Show the conflict before submiss
 | `waitlist` | รอจัดห้อง | `--waitlist` |
 | `coordination` | รอประสานงาน | `--coordination` |
 
-Core palette lives in `styles.css`: navy text, teal actions, pale aqua canvas, white surfaces, restrained shadows, and red only for destructive/error states.
+Core palette lives in `public/styles.css`: navy text, teal actions, pale aqua canvas, white surfaces, restrained shadows, and red only for destructive/error states.
 
 ## Permission behavior
 

@@ -1,15 +1,24 @@
 # Current handoff
 
-Last updated: 2026-10-18
+Last updated: 2026-12-27
 
-## Latest change: login required for the board
+## Latest change: only `public/` is served
+
+- Fixed unauthenticated database download: the start and setup scripts passed the repository root as `--publicDir`, so `/pocketbase/pb_data/data.db` (and `.git`, hooks, scripts) could be fetched without login.
+- Moved all seven frontend files into `public/`; all four start/setup scripts now serve only that folder. URLs, schema, and API rules are unchanged. All seven asset references use `202612271716` (Asia/Bangkok).
+- If an older version was reachable from a network, treat its database (including password hashes) as possibly exposed.
+- Validation on temporary copies only: JavaScript, Bash, and PowerShell syntax; Windows setup and start scripts; frontend files served; database, `.git`, hook, script, and encoded-traversal URLs return only the index page; login, case creation, overlap rejection, and empty guest reads; browser login and register page at 1440 px and 390 px. The Unix start script was checked with a stub binary; the Unix setup script was only syntax-checked.
+- Known issue: `setup-pocketbase.ps1` redirects bootstrap server output without reading it. When PocketBase enables dev logging (observed when run from under `%LOCALAPPDATA%`), setup hangs, probably on a full pipe.
+- No real PocketBase data was accessed. No deployment was performed.
+
+## Previous change: login required for the board
 
 - All planning views, navigation, and print controls stay hidden until an active user session is verified and case data loads. Guests see a Thai login prompt.
 - Logout clears cases, dashboard output, and case form contents. Pending loads cannot restore data after logout or an account switch.
 - Auth-refresh runs before every case load, including restored sessions and periodic refresh. Invalid sessions and disabled accounts clear the board; ordinary write-permission errors preserve login.
 - Mobile headers now keep the account control accessible for logout and account switching.
 - Added migration `1792285200_require_authenticated_case_reads.js` to restrict list/detail reads to active authenticated `users`; write permissions remain editor/admin only. Existing applied migrations were not changed.
-- All seven frontend CSS/JavaScript references use `202610181300` (Asia/Bangkok).
+- At that time, all seven frontend CSS/JavaScript references used `202610181300` (Asia/Bangkok).
 - Validation: frontend/migration/hook JavaScript syntax; PowerShell script parsing; Bash syntax; git diff whitespace check. Temporary PocketBase API checks passed for guest/invalid-token read restrictions, viewer/editor/admin reads, guest/viewer write rejection, editor/admin create/update/delete, and disabled-account denial (auth-refresh returns 403).
 - Browser checks at 1440 px and 390 px passed for login, restored session, failed login, viewer/editor controls, monthly/dashboard views, logout, and periodic disabled-account clearing. No page overflow or browser console errors observed. Temporary async regression checks passed for no guest fetch, logout during a pending load, account-switch races, and stale 401 responses.
 - No real PocketBase data was accessed. Deployment still needs the frontend and new migration together; the normal start script applies pending migrations. No deployment was performed.
@@ -38,7 +47,7 @@ Last updated: 2026-10-18
 - Server hook rejecting overlapping room schedules.
 - Windows PowerShell and Linux/macOS Bash download/setup/start scripts.
 - Same-origin frontend/API serving suitable for a small VPS.
-- Shared frontend asset query timestamp in `index.html` and `register.html` for cache busting without a user hard refresh; every deployed code change must update all values together.
+- Shared frontend asset query timestamp in `public/index.html` and `public/register.html` for cache busting without a user hard refresh; every deployed code change must update all values together.
 - Repository-owned continuation context: `AGENTS.md`, `DESIGN.md`, focused `docs/`, and a portable Codex skill.
 
 ## Verified during implementation

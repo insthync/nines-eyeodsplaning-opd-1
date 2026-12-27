@@ -11,6 +11,7 @@ $ErrorActionPreference = "Stop"
 
 $repoRoot = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
 $runtimeDir = Join-Path $repoRoot "pocketbase"
+$publicDir = Join-Path $repoRoot "public"
 $binaryName = if ([System.Runtime.InteropServices.RuntimeInformation]::IsOSPlatform(
     [System.Runtime.InteropServices.OSPlatform]::Windows
 )) { "pocketbase.exe" } else { "pocketbase" }
@@ -53,7 +54,7 @@ $serveArguments = @(
     "--dir=$DataDirectory",
     "--migrationsDir=$migrationDir",
     "--hooksDir=$hooksDir",
-    "--publicDir=$repoRoot",
+    "--publicDir=$publicDir",
     "--indexFallback=true"
 )
 if ($Dev) { $serveArguments += "--dev" }

@@ -15,19 +15,20 @@ This repository is the source of truth for continuing the OR Planning Board acro
 - Preserve `id="add-case-button"`; external requirements refer to it directly.
 - Never commit `pocketbase/pb_data`, PocketBase binaries, credentials, tokens, patient exports, or backups.
 - Never expose PocketBase superuser credentials to browser code. Browser users belong to the `users` auth collection.
+- Serve only `public/` as static files. Never point `--publicDir` at the repository root or any folder containing `pb_data`.
 - Treat patient name, HN, procedure, and schedule data as sensitive health information.
 - Keep authorization enforced by PocketBase API rules. UI disabling is only a convenience, not a security boundary.
 - Represent schema changes as new files in `pocketbase/pb_migrations`; do not rewrite an applied migration without a deliberate migration strategy.
 - Keep overlap validation on both client and server. The server hook is authoritative.
 - Do not mutate or test against the user's real `pocketbase/pb_data` without explicit authorization. Use a temporary data directory.
 - Keep shell scripts LF-only and compatible with Linux/macOS Bash.
-- Whenever deployed code changes, update every frontend asset `?v=` timestamp in both `index.html` and `register.html`. Use one shared Asia/Bangkok timestamp in `YYYYMMDDHHmm` format.
+- Whenever deployed code changes, update every frontend asset `?v=` timestamp in both `public/index.html` and `public/register.html`. Use one shared Asia/Bangkok timestamp in `YYYYMMDDHHmm` format.
 
 ## Validation baseline
 
 Choose checks proportional to the change:
 
-- JavaScript syntax: parse `app.js`, `config.js`, migrations, and hooks.
+- JavaScript syntax: parse `public/*.js`, migrations, and hooks.
 - Bash: `bash -n scripts/*.sh`.
 - PowerShell: parse all `scripts/*.ps1` files.
 - Repository hygiene: `git diff --check` and `git status --short`.

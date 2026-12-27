@@ -42,7 +42,7 @@ Before public deployment, configure rate limiting for `POST /api/or-planner/regi
 
 ## Data location
 
-The default database directory is `pocketbase/pb_data`. Override it with `--data-dir` or `PB_DATA_DIRECTORY`. Production should use a persistent disk with explicit backup monitoring.
+The default database directory is `pocketbase/pb_data`. Override it with `--data-dir` or `PB_DATA_DIRECTORY`. Production should use a persistent disk with explicit backup monitoring. Never place it inside `public/`: every file there can be downloaded without login.
 
 ## Production deployment direction
 
@@ -66,12 +66,12 @@ Still to implement before deployment:
 
 ## Frontend cache busting
 
-`index.html` and `register.html` append one shared `?v=YYYYMMDDHHmm` Asia/Bangkok timestamp to every frontend CSS and JavaScript URL. Whenever deployed code changes, update every one of those query values in both HTML files before deployment and deploy the HTML and referenced assets together. This makes the browser request the new asset URLs without requiring users to perform a hard refresh.
+`public/index.html` and `public/register.html` append one shared `?v=YYYYMMDDHHmm` Asia/Bangkok timestamp to every frontend CSS and JavaScript URL. Whenever deployed code changes, update every one of those query values in both HTML files before deployment and deploy the HTML and referenced assets together. This makes the browser request the new asset URLs without requiring users to perform a hard refresh.
 
 ## Troubleshooting
 
 - If migrations fail, stop and inspect the full output; do not bypass them.
 - If setup says the bootstrap port is occupied, choose another `--bootstrap-http` address.
-- If the app cannot read cases, verify `config.js`, network access, and that the latest authenticated-read migration has run. Check that the user is logged in and active.
+- If the app cannot read cases, verify `public/config.js`, network access, and that the latest authenticated-read migration has run. Check that the user is logged in and active.
 - If a time is rejected, check both browser conflict messaging and the PocketBase hook response.
 - Always reproduce database issues against a temporary data directory first.

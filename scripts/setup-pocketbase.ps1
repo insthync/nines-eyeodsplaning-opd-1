@@ -39,6 +39,7 @@ function Quote-ProcessArgument {
 
 $repoRoot = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
 $runtimeDir = Join-Path $repoRoot "pocketbase"
+$publicDir = Join-Path $repoRoot "public"
 $binaryName = if ([System.Runtime.InteropServices.RuntimeInformation]::IsOSPlatform(
     [System.Runtime.InteropServices.OSPlatform]::Windows
 )) { "pocketbase.exe" } else { "pocketbase" }
@@ -100,7 +101,7 @@ $serverArguments = @(
     "--dir=$DataDirectory",
     "--migrationsDir=$migrationDir",
     "--hooksDir=$hooksDir",
-    "--publicDir=$repoRoot"
+    "--publicDir=$publicDir"
 )
 $processInfo = [System.Diagnostics.ProcessStartInfo]::new()
 $processInfo.FileName = $binaryPath

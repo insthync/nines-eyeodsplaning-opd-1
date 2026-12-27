@@ -107,7 +107,7 @@ serve_args=(
   "--dir=$data_directory"
   "--migrationsDir=$migration_dir"
   "--hooksDir=$hooks_dir"
-  "--publicDir=$repo_root"
+  "--publicDir=$repo_root/public"
   "--indexFallback=true"
 )
 if ((dev_mode == 1)); then

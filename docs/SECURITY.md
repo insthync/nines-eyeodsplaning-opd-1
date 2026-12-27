@@ -5,7 +5,8 @@ This application can contain patient name, HN, procedure, doctor, and appointmen
 ## Required boundaries
 
 - The `surgery_cases` list/view API requires an active authenticated `users` account. Guests cannot retrieve case records through list or detail endpoints.
-- Never place superuser credentials in `config.js`, browser code, Git, screenshots, logs, or chat transcripts.
+- Serve static files only from `public/`. PocketBase serves every file under `--publicDir` without authentication, so that folder must never contain `pb_data`, backups, or the repository root.
+- Never place superuser credentials in `public/config.js`, browser code, Git, screenshots, logs, or chat transcripts.
 - Use one named `users` account per person. Disable access with `active = false` rather than sharing accounts.
 - Use `viewer` unless a user needs scheduling permissions.
 - Self-registration must continue through the custom registration hook. Never expose the generic `users` create rule publicly.
